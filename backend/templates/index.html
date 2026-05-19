@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>农业无人机遥感系统 - 后端管理中心</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #059669;
+            --accent-color: #dc2626;
+            --bg-gradient-start: #3b82f6;
+            --bg-gradient-end: #8b5cf6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, sans-serif;
+            padding-bottom: 3rem;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* 头部卡片 */
+        .header-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e40af, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.25rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+        }
+
+        /* 系统状态卡片 - 修复布局 */
+        .status-section {
+            margin-bottom: 2rem;
+        }
+
+        .status-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            animation: fadeIn 0.6s ease-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .status-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-running { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .status-api { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .status-db { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; }
+        .status-files { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+
+        .stat-number {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* 功能模块卡片 - 修复布局 */
+        .features-section {
+            margin-bottom: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            animation: fadeIn 0.6s ease-out;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .icon-auth { background: linear-gradient(135deg, #ec4899, #db2777); color: white; }
+        .icon-mission { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .icon-detection { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .icon-inversion { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .icon-diagnosis { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; }
+        .icon-file { background: linear-gradient(135deg, #06b6d4, #0891b2); color: white; }
+
+        .feature-card h5 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: #64748b;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* API列表 */
+        .api-list {
+            background: white;
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 4px solid #3b82f6;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: #3b82f6;
+        }
+
+        .api-category {
+            margin-bottom: 2rem;
+        }
+
+        .api-category h5 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .api-item {
+            padding: 1.25rem;
+            border-left: 4px solid #3b82f6;
+            background: #f8fafc;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .api-item:hover {
+            background: #f1f5f9;
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .api-method {
+            display: inline-block;
+            padding: 0.35rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            margin-right: 0.75rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .method-get { background: #dbeafe; color: #1e40af; }
+        .method-post { background: #d1fae5; color: #065f46; }
+        .method-put { background: #fef3c7; color: #92400e; }
+        .method-delete { background: #fee2e2; color: #991b1b; }
+
+        .api-item strong {
+            color: #1e293b;
+            font-size: 1rem;
+        }
+
+        .api-item p {
+            color: #64748b;
+            margin: 0.75rem 0 0 0;
+            font-size: 0.95rem;
+        }
+
+        /* 快速链接 - 全新设计 */
+        .quick-links {
+            background: white;
+            border-radius: 15px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.6s ease-out;
+            margin-bottom: 2rem;
+        }
+
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .link-card {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            padding: 1.75rem;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .link-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .link-primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .link-primary:hover {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+        }
+
+        .link-secondary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .link-secondary:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+        }
+
+        .link-accent {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+
+        .link-accent:hover {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+        }
+
+        .link-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .link-content h6 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: white;
+        }
+
+        .link-content p {
+            font-size: 0.875rem;
+            margin: 0;
+            opacity: 0.9;
+            color: white;
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: white;
+            margin-top: 3rem;
+        }
+
+        .footer p {
+            margin: 0.5rem 0;
+            font-size: 1rem;
+        }
+
+        .footer small {
+            opacity: 0.9;
+        }
+
+        /* 动画 */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 1.75rem;
+            }
+
+            .stat-number {
+                font-size: 1.75rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .links-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container main-container">
+        <!-- 头部卡片 -->
+        <div class="header-card">
+            <div class="row align-items-center">
+                <div class="col-lg-8 col-md-7">
+                    <h1 class="header-title">
+                        <i class="fas fa-drone"></i> 农业无人机遥感系统
+                    </h1>
+                    <p class="header-subtitle">
+                        <i class="fas fa-server"></i> 后端管理中心 Backend Management Center
+                    </p>
+                </div>
+                <div class="col-lg-4 col-md-5 text-md-end text-start mt-md-0 mt-3">
+                    <div class="badge-status">
+                        <span class="pulse-dot"></span>
+                        服务运行中
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">版本 {{ version }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 系统状态 -->
+        <div class="status-section">
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="status-card">
+                        <div class="status-icon status-running">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-number">运行中</div>
+                        <div class="stat-label">系统状态</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="status-card">
+                        <div class="status-icon status-api">
+                            <i class="fas fa-plug"></i>
+                        </div>
+                        <div class="stat-number">17</div>
+                        <div class="stat-label">API接口</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="status-card">
+                        <div class="status-icon status-db">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="stat-number">SQLite</div>
+                        <div class="stat-label">数据库</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="status-card">
+                        <div class="status-icon status-files">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <div class="stat-number">正常</div>
+                        <div class="stat-label">文件系统</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能模块 -->
+        <div class="features-section">
+            <div class="api-list">
+                <h2 class="section-title">
+                    <i class="fas fa-cubes"></i> 功能模块
+                </h2>
+                <div class="row g-4">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="feature-card">
+                            <div class="feature-icon icon-auth">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <h5>用户认证</h5>
+                            <p>用户登录、注册、权限管理</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="feature-card">
+                            <div class="feature-icon icon-mission">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <h5>任务管理</h5>
+                            <p>创建、查询、更新、删除任务</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="feature-card">
+                            <div class="feature-icon icon-detection">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h5>目标检测</h5>
+                            <p>YOLOv8模型，8类农田问题识别</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="feature-card">
+                            <div class="feature-icon icon-inversion">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <h5>农情反演</h5>
+                            <p>多光谱指数计算、异常检测</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="feature-card">
+                            <div class="feature-icon icon-diagnosis">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <h5>智能诊断</h5>
+                            <p>识别-反演联动、健康评估</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="feature-card">
+                            <div class="feature-icon icon-file">
+                                <i class="fas fa-file-upload"></i>
+                            </div>
+                            <h5>文件管理</h5>
+                            <p>图像上传、存储、批量处理</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API接口列表 -->
+        <div class="api-list">
+            <h2 class="section-title">
+                <i class="fas fa-code"></i> API接口列表
+            </h2>
+
+            <div class="api-category">
+                <h5><i class="fas fa-user-lock"></i> 用户认证</h5>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <strong>/api/v1/auth/login</strong>
+                    <p>用户登录，返回JWT令牌</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <strong>/api/v1/auth/register</strong>
+                    <p>用户注册，创建新账户</p>
+                </div>
+            </div>
+
+            <div class="api-category">
+                <h5><i class="fas fa-clipboard-list"></i> 任务管理</h5>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <strong>/api/v1/missions</strong>
+                    <p>创建新任务</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-get">GET</span>
+                    <strong>/api/v1/missions</strong>
+                    <p>获取任务列表（支持分页）</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-get">GET</span>
+                    <strong>/api/v1/missions/{mission_id}</strong>
+                    <p>获取任务详情</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-put">PUT</span>
+                    <strong>/api/v1/missions/{mission_id}</strong>
+                    <p>更新任务信息</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-delete">DELETE</span>
+                    <strong>/api/v1/missions/{mission_id}</strong>
+                    <p>删除任务</p>
+                </div>
+            </div>
+
+            <div class="api-category">
+                <h5><i class="fas fa-crosshairs"></i> 目标检测</h5>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <strong>/api/v1/detection/upload</strong>
+                    <p>上传检测图像（RGB/NIR）</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <strong>/api/v1/detection/detect</strong>
+                    <p>执行目标检测，识别农田问题</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-get">GET</span>
+                    <strong>/api/v1/detection/results/{mission_id}</strong>
+                    <p>获取检测结果</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <strong>/api/v1/detection/batch</strong>
+                    <p>批量检测多张图像</p>
+                </div>
+            </div>
+
+            <div class="api-category">
+                <h5><i class="fas fa-seedling"></i> 农情反演</h5>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <strong>/api/v1/inversion/analyze</strong>
+                    <p>执行反演分析，计算植被指数</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-get">GET</span>
+                    <strong>/api/v1/inversion/results/{mission_id}</strong>
+                    <p>获取反演结果</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-get">GET</span>
+                    <strong>/api/v1/inversion/indices/{mission_id}</strong>
+                    <p>仅获取植被指数统计</p>
+                </div>
+            </div>
+
+            <div class="api-category">
+                <h5><i class="fas fa-heartbeat"></i> 智能诊断</h5>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <strong>/api/v1/diagnosis/analyze</strong>
+                    <p>执行综合诊断分析</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-get">GET</span>
+                    <strong>/api/v1/diagnosis/results/{mission_id}</strong>
+                    <p>获取诊断结果</p>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-get">GET</span>
+                    <strong>/api/v1/diagnosis/health/{mission_id}</strong>
+                    <p>快速获取健康评分</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快速链接 -->
+        <div class="quick-links">
+            <h2 class="section-title">
+                <i class="fas fa-link"></i> 快速链接
+            </h2>
+            <div class="links-grid">
+                <a href="/docs" class="link-card link-primary" target="_blank">
+                    <div class="link-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="link-content">
+                        <h6>API文档</h6>
+                        <p>Swagger接口文档</p>
+                    </div>
+                </a>
+                <a href="http://localhost:5173" class="link-card link-secondary" target="_blank">
+                    <div class="link-icon">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <div class="link-content">
+                        <h6>前端系统</h6>
+                        <p>用户操作界面</p>
+                    </div>
+                </a>
+                <a href="/health-page" class="link-card link-accent">
+                    <div class="link-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <div class="link-content">
+                        <h6>健康检查</h6>
+                        <p>系统状态监控</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>
+                <i class="fas fa-copyright"></i> 2024 农业无人机遥感系统
+            </p>
+            <p>
+                <small>基于 FastAPI + Vue3 构建 | 前后端分离架构</small>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

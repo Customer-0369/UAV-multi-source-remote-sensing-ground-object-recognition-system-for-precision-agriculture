@@ -1,0 +1,66 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Claude local state
+.claude/
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.venv/
+**/venv/
+
+# Node
+**/node_modules/
+frontend/.npm-cache/
+frontend/dist/
+frontend/dist-ssr/
+
+# Environment / secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Runtime / local data
+backend/agri_vision.db
+backend/uploads/
+uploads/
+*.log
+logs/
+
+# Model weights / generated artifacts
+**/*.pth
+**/*.pt
+**/*.ckpt
+**/*.onnx
+**/*.pkl
+**/*.npy
+**/*.npz
+
+# Large archives
+**/*.zip
+**/*.rar
+**/*.7z
+**/*.tar
+**/*.gz
+
+# Thesis / soft copyright / non-project deliverables
+thesis_build/
+thesis_figures/
+论文设计/
+软著示例/
+服务器数据/
+毕业论文-终稿.docx
+**/*.doc
+**/*.docx
+**/*.pdf
+**/*.ppt
+**/*.pptx
+**/*.xls
+**/*.xlsx
